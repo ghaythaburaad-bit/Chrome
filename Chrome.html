@@ -1,106 +1,125 @@
+
 <!DOCTYPE html>
-<html dir="rtl" lang="ar">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title> امتحان عربي الصف التاسع</title>
+<meta name="theme-color" content="#050000">
+<title>صفحة تجريبية</title>
+<meta property="og:title" content="صفحة تجريبية">
+<meta property="og:description" content="تجربة مؤثرات رقمية">
 <style>
-  * { box-sizing: border-box; }
-
-  body {
-    margin: 0;
-    padding: 20px 16px;
-    background: #000;
-    color: #00ff66;
-    font-family: "Tahoma", "Segoe UI", "Noto Naskh Arabic", "Arial", sans-serif;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    text-align: center;
-    overflow-wrap: break-word;
-  }
-
-  h1 {
-    font-size: 1.8em;
-    line-height: 1.5;
-    margin: 0 0 18px;
-    text-shadow: 0 0 8px rgba(0, 255, 102, 0.7);
-    animation: blink 0.6s steps(2, start) infinite;
-  }
-
-  #log {
-    color: #ff3b30;
-    font-size: 1.05em;
-    line-height: 2;
-    white-space: pre-line;
-    min-height: 190px;
-    width: 100%;
-    max-width: 420px;
-  }
-
-  #note {
-    color: #9aa0a6;
-    font-size: 0.95em;
-  }
-
-  #gotcha {
-    display: none;
-    color: #ffffff;
-    font-size: 1.6em;
-    line-height: 1.8;
-    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
-  }
-
-  @keyframes blink { 50% { opacity: 0.25; } }
-
-  @media (prefers-reduced-motion: reduce) {
-    h1 { animation: none; }
-  }
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050000;color:#eee;
+ font-family:Arial,sans-serif;
+ min-height:100vh;overflow:hidden;
+ display:flex;align-items:center;justify-content:center;
+ text-align:center;
+}
+.screen{width:100%;padding:20px}
+h1{color:#ff2020;text-shadow:0 0 15px red}
+.glitch{
+ font-size:clamp(25px,7vw,48px);
+ font-weight:bold;color:#ff2525;
+ animation:glitch .12s infinite;
+}
+@keyframes glitch{
+ 0%{transform:translate(0)}
+ 25%{transform:translate(3px,-2px)}
+ 50%{transform:translate(-3px,2px)}
+ 75%{transform:translate(2px,1px)}
+ 100%{transform:translate(0)}
+}
+.shadow{
+ margin:30px auto;width:180px;height:180px;
+ border-radius:50%;background:#080808;
+ box-shadow:0 0 45px #4b0000;
+ position:relative;
+ animation:pulse 2s infinite;
+}
+.eye{
+ position:absolute;top:65px;width:20px;height:12px;
+ background:#ff1717;border-radius:50%;
+ box-shadow:0 0 20px red;
+}
+.eye.one{right:45px}
+.eye.two{left:45px}
+@keyframes pulse{
+ 50%{box-shadow:0 0 75px #a00000}
+}
+#timer{
+ font-size:65px;color:#ff2525;
+ margin:20px;font-weight:bold;
+}
+#message{color:#bbb;font-size:17px}
+#result{display:none}
+#start{padding:14px 30px;background:#a00000;
+ color:white;border:0;border-radius:8px;font-size:18px}
+#flash{
+ position:fixed;inset:0;background:white;
+ opacity:0;pointer-events:none;
+}
 </style>
 </head>
 <body>
+<div id="flash"></div>
 
-  <div id="prank">
-    <h1>⚠️ تم اختراق بيانات جهازك ⚠️</h1>
-    <div id="log" aria-live="polite"></div>
-    <p id="note">جارٍ تسريب الملفات إلى الخادم... لا تغلق الصفحة!</p>
-  </div>
+<div class="screen" id="intro">
+ <h1>⚠ SYSTEM ALERT ⚠</h1>
+ <p>أنت تشاهد تجربة مؤثرات رقمية</p>
+ <button id="start" onclick="startShow()">ابدأ التجربة</button>
+</div>
 
-  <div id="gotcha" role="status">
-    ✅ تم اختراق جهازك وتم تسريب جميع بياناتك
-  </div>
+<div class="screen" id="show" style="display:none">
+ <div class="glitch">UNKNOWN SIGNAL</div>
+ <div class="shadow">
+  <div class="eye one"></div>
+  <div class="eye two"></div>
+ </div>
+ <p id="message">اكتشاف إشارة غير معروفة...</p>
+ <div id="timer">5</div>
+</div>
+
+<div class="screen" id="result">
+ <h1 style="color:#32e875">😂 وقعت في المقلب!</h1>
+ <h2>جهازك آمن تمامًا</h2>
+ <p>لم يحدث أي اختراق ولم يتم جمع أي بيانات.</p>
+</div>
 
 <script>
-  (function () {
-    "use strict";
+function startShow(){
+ document.getElementById('intro').style.display='none';
+ document.getElementById('show').style.display='block';
 
-    var lines = [
-      "تحميل الملفات الخاصة...",
-      "قراءة كلمات المرور المحفوظة...",
-      "الوصول إلى كاميرا الجهاز...",
-      "إرسال 3.2 جيجابايت إلى خادم خارجي...",
-      "تثبيت برنامج تجسس خفي..."
-    ];
+ let count=5;
+ const timer=document.getElementById('timer');
+ const messages=[
+  'جاري تحليل الإشارة...',
+  'إشارة غير معروفة...',
+  'جارٍ تشغيل المؤثرات...',
+  'استعد للمفاجأة...',
+  'انتهت التجربة!'
+ ];
+ let step=0;
 
-    var log = document.getElementById("log");
-    var prank = document.getElementById("prank");
-    var gotcha = document.getElementById("gotcha");
-    var i = 0;
+ const interval=setInterval(()=>{
+  count--;
+  timer.textContent=count;
+  document.getElementById('message').textContent=
+    messages[Math.min(step,messages.length-1)];
+  step++;
 
-    var timer = setInterval(function () {
-      if (i < lines.length) {
-        log.textContent += lines[i] + "\n";
-        i += 1;
-      } else {
-        clearInterval(timer);
-        prank.style.display = "none";
-        gotcha.style.display = "block";
-      }
-    }, 1200);
-  })();
+  if(count===0){
+   clearInterval(interval);
+   const flash=document.getElementById('flash');
+   flash.style.opacity='0.9';
+   setTimeout(()=>flash.style.opacity='0',180);
+   document.getElementById('show').style.display='none';
+   document.getElementById('result').style.display='block';
+  }
+ },1000);
+}
 </script>
-
 </body>
 </html>
